@@ -1,36 +1,87 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Excode Project
 
-## Getting Started
+Marketplace aset digital premium dan studio pengembangan project — **BUILD • LEARN • INNOVATE**.
 
-First, run the development server:
+Frontend production-grade dengan Next.js 16 (App Router / RSC), TypeScript strict, Tailwind CSS v4, Motion, dan data mock di balik service layer yang siap diganti backend nyata.
+
+## Menjalankan
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Buka http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run build   # production build
+npm run lint    # ESLint
+npx tsc --noEmit
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+> Proyek menggunakan `npm` (lockfile `package-lock.json`). Perintah `pnpm` juga kompatibel jika diinginkan.
 
-## Learn More
+## Halaman utama
 
-To learn more about Next.js, take a look at the following resources:
+| Rute | Isi |
+| --- | --- |
+| `/` | Hero, kategori, featured carousel, proses, layanan, statistik, portfolio, tim, testimoni, lisensi, FAQ, CTA |
+| `/collection` | Katalog 33 produk, filter URL-synced, grid/list, mobile filter drawer |
+| `/collection/[slug]` | Galeri zoom, lisensi, checkout CTA, tab deskripsi/file/changelog/ulasan/FAQ |
+| `/services` | Overview 3 layanan + form request 5 langkah |
+| `/services/[slug]` | Detail, proses, 3 paket, FAQ |
+| `/portfolio` | Masonry filterable + dialog studi kasus |
+| `/about`, `/pricing`, `/blog`, `/blog/[slug]`, `/contact`, `/faq` | Halaman konten lengkap |
+| `/cart`, `/checkout`, `/checkout/success` | Alur belanja dengan kupon (mock) |
+| `/legal/terms`, `/privacy`, `/refund`, `/license` | Dokumen legal dengan TOC |
+| `/login`, `/register`, `/forgot-password`, `/reset-password` | Auth split layout |
+| `/dashboard/**` | Shell role-aware (super admin, admin, staff, client) |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Gunakan **role switcher** mengambang di kanan bawah dashboard untuk melihat navigasi dan konten per role. Toggle tema gelap/terang dashboard ada di top bar atau Settings → Brand.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Struktur
 
-## Deploy on Vercel
+```
+src/
+├── app/
+│   ├── (marketing)/        # Public site + cart/checkout + legal
+│   ├── (auth)/             # Login, register, reset
+│   ├── dashboard/          # Role-aware dashboard
+│   ├── layout.tsx          # Fonts, metadata, providers, toaster
+│   ├── globals.css         # Tailwind v4 @theme tokens & utilities
+│   ├── sitemap.ts, robots.ts, error.tsx, not-found.tsx, loading.tsx
+├── components/
+│   ├── ui/                 # Primitives
+│   ├── brand/              # Logo SVG & social icons
+│   ├── marketing/          # Navbar, footer, product & commerce UI
+│   ├── dashboard/          # Shell, DataTable, charts, board
+│   ├── auth/               # Auth forms
+│   └── shared/             # Reveal, CountUp, command palette, dropzone
+├── features (via mocks)    # Domain data per area
+├── lib/                    # constants, rbac, nav, format, utils, legal
+├── mocks/                  # Produk, konten, data dashboard
+├── services/               # Service layer async (satu-satunya akses data)
+├── stores/                 # Zustand cart & UI preferences
+├── types/                  # Domain types + zod schemas
+└── messages/id.ts          # Salinan UI Bahasa Indonesia (siap multi-locale)
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Data & backend
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Semua data diakses melalui `src/services/*` yang mengembalikan `Promise`. UI tidak bergantung pada sumber data.
+- Mock realistis: 33 produk, 12 portfolio, 6 anggota tim, 15 testimoni, 6 artikel, 40+ user, 50 order, 20 project, task, tiket, kupon, audit log.
+- Untuk mengganti dengan backend: implementasikan fungsi service yang sama (kontrak tipe tetap), lalu ganti `simulate()` di `services/api-client.ts`. Titik integrasi ditandai `// INTEGRATION:`.
+- Auth, database, payment, storage, email, dan realtime chat belum aktif. Lihat `.env.example` dan `docs/architecture.md`.
+- Keranjang disimpan di localStorage melalui Zustand persist.
+
+## Design system
+
+Token, tipografi, motion, komponen, dan aturan aksesibilitas: [`docs/design-system.md`](docs/design-system.md).
+Peta rute, RBAC, data flow, dan komponen: [`docs/architecture.md`](docs/architecture.md).
+
+## Catatan
+
+- Bahasa UI: Indonesia. Mata uang: IDR (`Intl.NumberFormat("id-ID")`).
+- Brand assets: `public/brand/bg.png` (OG banner) dan `public/brand/pp.png` (ikon/favicon).
+- Semua state pembayaran, upload file, dan login bersifat demo. Tidak ada transaksi nyata.
+"# excode-project" 
