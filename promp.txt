@@ -1,0 +1,138 @@
+# ROLE
+You are a senior product designer + senior Next.js engineer. Build the complete, production-grade FRONTEND (UI/UX + architecture) for **Excode Project**, a digital-assets marketplace and software/academic project service studio. The result must be FINAL and polished: no placeholder boxes, no "lorem ipsum", no TODO UI, no half-built screens. Functionality is mocked for now (typed mock data + service layer) so real backend logic can be plugged in later without refactoring the UI.
+
+# BRAND
+- Name: **Excode Project**. Tagline: **BUILD • LEARN • INNOVATE**
+- Logo: stylized "E" made of three stacked slanted bars (top bar cream-white, middle and bottom bars gold gradient). Wordmark "Excode" in geometric sans, where "Ex" is bold and "code" is regular. Thin vertical gold divider between icon and wordmark.
+- Mood: luxury-tech, dark, premium, minimal, confident. Think "black & gold editorial meets developer tool". Not flashy or gamer-like.
+- Brand assets are in `/public/brand/` (logo-full.png banner, logo-icon.png circular badge). Create an SVG `<Logo />` component (icon-only, full, and mono variants) recreating the three slanted bars, and use `logo-icon.png` as the favicon/OG source.
+
+# BUSINESS
+Excode sells (made by the founder and the team):
+1. **Digital assets**: source code (templates, starter kits, scripts, full apps), UI kits, graphics/illustrations, icons, mockups, fonts, documents/templates, and other downloadables.
+2. **Services**: custom project development (web, mobile, bots, automation), UI/UX design, and project/assignment assistance including academic work (final projects, journals, papers). Make service names configurable in one constants file; use the labels "Project Development", "UI/UX Design", "Pendampingan Project & Karya Ilmiah" by default.
+
+# TECH STACK (use latest stable versions)
+- Next.js (latest stable, App Router, React Server Components where sensible), TypeScript strict
+- Tailwind CSS **v4** (CSS-first config with `@theme` in `globals.css`, no `tailwind.config.js` unless truly needed)
+- `motion` (Framer Motion, import from `motion/react`) for animation
+- shadcn/ui (Radix-based) customized to the brand theme, `lucide-react` icons
+- `next/font`: **Montserrat** (display/headings, wide tracking for uppercase labels), **Inter** (body), **JetBrains Mono** (code/labels)
+- `react-hook-form` + `zod` (forms), `@tanstack/react-table` (tables), `recharts` (charts), `sonner` (toasts), `cmdk` (command palette), `zustand` (cart/UI state), `date-fns`, `embla-carousel-react`, `@dnd-kit/core` (kanban), `next-themes` is NOT needed (dark-first; see below)
+- Optional but welcome: Lenis smooth scroll on marketing pages only, respecting `prefers-reduced-motion`
+- ESLint + Prettier config, path alias `@/*`
+
+# DESIGN SYSTEM (define as CSS variables in `@theme` and document in `/docs/design-system.md`)
+**Colors**
+- `--color-ink-950: #050505` (page bg), `ink-900: #0B0B0C`, `ink-800: #121214` (cards), `ink-700: #1A1A1D`, `ink-600: #26262B` (borders)
+- `--color-gold-300: #F1D58D`, `gold-400: #E4BC63`, `gold-500: #D4A84A` (primary), `gold-600: #B38A36`, `gold-700: #8A6A28`
+- `--color-cream-50: #FBF8F1`, `cream-100: #F3EDE0` (primary text on dark), `cream-400: #A8A294` (muted text)
+- Semantic: success `#4ADE80`, warning `#F5B942`, danger `#F26D6D`, info `#6AA8FF` (all desaturated to fit the palette)
+- Signature gradients: `gold-gradient` (135deg gold-300 → gold-500 → gold-700) for buttons/accents/text highlights; `gold-hairline` (1px gradient borders); subtle radial gold glow behind hero and key cards.
+- Dark-first: the entire site and dashboard are dark. Provide a light variant ONLY for dashboard via a `data-theme="light"` token override (cream background, ink text), togglable in dashboard settings.
+
+**Typography**: Montserrat 700/800 for H1–H3 (tight tracking), uppercase micro-labels with `tracking-[0.3em]` like the logo tagline, Inter for body, JetBrains Mono for prices/SKUs/code. Fluid type scale with `clamp()`.
+
+**Shape & depth**: radius 12–20px, 1px hairline borders (`ink-600`), gold gradient border on hover/active/featured, soft inner highlights, very subtle noise texture overlay and slanted-bar decorative shapes (echoing the logo "E" bars) as section dividers and background accents. Avoid heavy shadows; use glow instead.
+
+**Motion** (all respecting reduced-motion): staggered fade-up on scroll, gold shimmer sweep on primary buttons, magnetic hover on logo and CTAs, smooth layout transitions on filters (`layout` / `AnimatePresence`), page transition fade, skeleton shimmer loaders, count-up stats, parallax on hero decorative shapes. Duration 200–600ms, ease `[0.22, 1, 0.36, 1]`.
+
+**Components to build (variants + states)**: Button (gold, outline, ghost, danger), Input/Textarea/Select/Combobox/Checkbox/Switch/RadioGroup, Badge, Card (product, service, stat, testimonial), Tabs, Accordion, Dialog/Sheet/Drawer, Dropdown, Tooltip, Toast, DataTable (sort, filter, pagination, row actions, bulk select, column visibility), Stepper, Timeline, Kanban, FileDropzone (UI only), Avatar, Breadcrumb, EmptyState, ErrorState, Skeletons, CommandPalette (⌘K), Rating, PriceTag, LicenseTierCard, CodeBlock with copy button.
+
+# INFORMATION ARCHITECTURE & ROUTES
+Use route groups.
+
+```
+src/
+  app/
+    (marketing)/
+      page.tsx                      # Home
+      collection/page.tsx           # Catalog with filters
+      collection/[slug]/page.tsx    # Product detail
+      services/page.tsx
+      services/[slug]/page.tsx
+      portfolio/page.tsx
+      about/page.tsx
+      pricing/page.tsx
+      blog/page.tsx, blog/[slug]/page.tsx
+      contact/page.tsx
+      faq/page.tsx
+      cart/page.tsx, checkout/page.tsx
+      legal/terms, privacy, refund, license/page.tsx
+    (auth)/login, register, forgot-password, reset-password
+    dashboard/
+      layout.tsx                    # role-aware shell
+      page.tsx                      # redirects/renders per role
+      (super-admin)/ ...
+      (admin)/ ...
+      (staff)/ ...
+      (client)/ ...
+    not-found.tsx, error.tsx, loading.tsx
+  components/ (ui/, brand/, marketing/, dashboard/, shared/)
+  features/ (products, orders, projects, users, tickets, finance, ...)  # each has types, mock data, service, hooks
+  lib/ (utils, constants, rbac.ts, nav-config.ts, format.ts)
+  services/ (api-client.ts + per-feature service interfaces returning Promises)
+  mocks/ (realistic Indonesian-context data)
+  styles/globals.css
+  types/
+```
+Data access must go through `services/*` functions (async, with simulated latency) so replacing mocks with real API/DB later touches only that layer. Define all domain types in TypeScript + zod schemas (Product, License, Order, Invoice, ServiceRequest, Project, Milestone, Task, User, Role, Permission, Ticket, Review, Coupon, AuditLog, Notification).
+
+# MARKETING SITE (public)
+Sticky glass navbar (logo, Collection, Services, Portfolio, About, Pricing, Blog, Contact, search ⌘K, cart with count, Login / Dashboard button), mobile full-screen menu with staggered animation. Rich footer (brand, tagline, link groups, newsletter form, socials, payment-method badges, legal links).
+
+**Home**
+1. Hero: big Montserrat headline (e.g. "Build. Learn. Innovate." with gold-gradient highlighted word), subcopy, two CTAs (Jelajahi Collection / Pesan Project), animated slanted-bar shapes + gold glow, floating product preview cards with parallax, trust strip (jumlah aset, client, rating).
+2. Category grid (Source Code, UI Kit, Graphics, Icons, Templates, Mockups, Documents).
+3. Featured collection carousel (product cards).
+4. "Cara kerja" 3–4 step process with connecting gold line animation.
+5. Services section (3 large cards).
+6. Stats count-up band.
+7. Portfolio/case-study highlights.
+8. Team section (founder + members, hover reveal).
+9. Testimonials carousel.
+10. Pricing teaser / license explainer.
+11. FAQ accordion.
+12. Final CTA banner with gold gradient border.
+
+**Collection**: sticky filter sidebar (category, tech stack/tag, price range slider, license type, rating, file format, "terbaru/terlaris/gratis"), search, sort, grid/list toggle, active-filter chips, animated result transitions, pagination or "load more", skeleton + empty states. Filters sync to URL search params.
+**Product detail**: image gallery with zoom, live-preview/demo button, title, rating, sold count, price + License tiers (Personal / Commercial / Extended) selectable with differing prices, "Add to cart" + "Buy now", tabs (Deskripsi, Isi file & spesifikasi, Changelog, Ulasan, FAQ), tech stack badges, file size/format/version/last updated, author card, related products, sticky purchase bar on mobile.
+**Services**: overview + detail pages with deliverables, process timeline, pricing packages (3 tiers), turnaround, FAQ, and a multi-step **Request/Order form** (Tipe layanan → Detail & kebutuhan → Budget & deadline → Kontak & upload file → Review) with validation and a success screen.
+**Portfolio**: filterable masonry grid, case-study detail layout.
+**About**: story, vision/mission, values, timeline, team, tools/tech used.
+**Pricing**, **Blog**, **Contact** (form + WhatsApp/Email/Telegram cards + map-free info), **FAQ**, **Legal** pages with a table-of-contents layout. Include a clear terms/disclaimer page for services.
+**Cart & Checkout**: cart drawer + cart page, coupon field, order summary, checkout form with payment-method selector UI (QRIS, Virtual Account, E-wallet, Bank Transfer, Card) and order success page. UI only.
+
+# DASHBOARD (role-based, one shell)
+Shell: collapsible sidebar (grouped nav, icons, active gold indicator, badge counts), top bar (breadcrumbs, ⌘K search, notifications popover, role badge, user menu, theme toggle), mobile bottom/drawer nav, page header pattern (title, description, actions), consistent filter-bar + DataTable + detail Sheet pattern. Nav is generated from `lib/nav-config.ts` filtered by `lib/rbac.ts` (role → permissions). Add a **dev-only role switcher** (floating pill) to preview each role without auth.
+
+Roles: `super_admin`, `admin`, `staff` (pekerja: developer, designer, writer), `client`.
+
+**Super Admin**: Overview (revenue/orders/users KPI cards, revenue area chart, top products, service pipeline funnel, recent activity), User & Team management (invite, edit, deactivate, role change), Roles & Permissions matrix (checkbox grid), Products (all), Orders, Transactions & Finance (payouts, revenue split per team member, expenses UI), Services & Projects (all), Clients, Coupons, Reviews moderation, Content/CMS (homepage sections, FAQ, blog posts, banners), Audit Log, Site Settings (brand, SEO, payment, email templates, integrations), Support tickets.
+**Admin**: Overview (operational KPIs), Products CRUD (multi-step form: info, files, pricing/licenses, media, SEO, publish), Orders, Service Requests (inbox → assign to staff → status), Clients, Coupons, Reviews, Tickets, Blog.
+**Staff**: My Tasks (kanban board + list view), Assigned Projects (detail with milestones, deadlines, files, client brief, activity feed), Deliverable uploads (UI), Timesheet/work log, Messages, Earnings & Payout history, Profile.
+**Client**: Overview (active projects, recent orders), **My Library** (purchased assets with download buttons, license key copy, version updates badge), Orders & Invoices (downloadable invoice UI), **My Projects** (progress stepper, milestone timeline, file exchange, revision requests, chat-style thread), Request New Service, Support tickets (create/reply thread), Notifications, Profile & Settings (security, notifications, billing).
+
+Every list page needs: loading skeleton, empty state, error state, and row-action menus. Every form needs validation messages, disabled/loading submit states, and success toasts.
+
+# AUTH PAGES
+Login / Register / Forgot / Reset with a split layout: left = brand visual (dark with animated gold slanted bars and tagline), right = form. Include social-login buttons (UI only), password strength meter, show/hide password.
+
+# UX & QUALITY REQUIREMENTS
+- Mobile-first, fully responsive from 360px to 1920px; test navigation, tables (horizontal scroll or card-collapse), and filters (drawer on mobile).
+- Accessibility: WCAG AA contrast (verify gold on ink), visible gold focus rings, keyboard navigable, semantic landmarks, aria labels, skip-to-content link, reduced motion support.
+- Performance: `next/image` everywhere, `next/font`, dynamic import heavy dashboard charts, route-level loading UIs, Lighthouse target ≥ 90.
+- SEO: metadata API per page, OpenGraph/Twitter images, sitemap.ts, robots.ts, JSON-LD for Product and Organization.
+- i18n-ready: all UI copy in Bahasa Indonesia, centralized in `lib/constants` / `messages/id.ts` (structure ready for an English locale later). Currency formatted as IDR via `Intl.NumberFormat('id-ID')`.
+- Consistent microcopy: friendly, professional Indonesian; no machine-translation feel.
+- Use realistic mock data (30+ products across categories, 8 services/packages, 12 portfolio items, 6 team members, 15 testimonials, 50 orders, 20 projects, 40 users across roles). Generate product/portfolio imagery using elegant CSS/SVG gradient placeholders in the black-and-gold style (no broken image links).
+- No hard-coded colors in components, use design tokens only. No inline magic numbers for spacing; follow a consistent 4px scale.
+
+# DELIVERABLES
+1. Complete working Next.js project that runs with `pnpm install && pnpm dev` with zero errors/warnings (`pnpm build` and `pnpm lint` pass).
+2. `README.md` (setup, structure, conventions, how to swap mocks for a real backend, where to add auth/payment/storage).
+3. `/docs/design-system.md` and `/docs/architecture.md` (routes map, RBAC model, data flow, component inventory).
+4. `.env.example` listing future variables (DATABASE_URL, AUTH_SECRET, payment keys, storage keys, SMTP) without using them yet.
+5. Clearly marked integration points (`// INTEGRATION:` comments, only in the service layer) for: authentication (session + RBAC middleware), database, payment gateway, file storage/downloads with signed URLs, email notifications, and real-time chat.
+
+Work page by page, finish each completely before moving on, and do a final pass checking consistency of spacing, typography, states, and responsiveness across all pages.
